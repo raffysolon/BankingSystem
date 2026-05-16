@@ -1,0 +1,122 @@
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  background: #eef1f4;
+  color: #111111;
+  --surface: #ffffff;
+  --accent: #52525b;
+  --muted: #6b7280;
+}
+* {
+  box-sizing: border-box;
+}
+html, body {
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #f9f9fa 0%, #e9e9ee 100%);
+}
+.home-container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+}
+.hero-panel {
+  display: grid;
+  gap: 32px;
+  background: var(--surface);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 32px;
+  padding: 40px;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.05);
+}
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--accent);
+  letter-spacing: 0.18em;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+}
+.hero-panel h1 {
+  margin: 0;
+  font-size: clamp(2.8rem, 4vw, 4rem);
+  line-height: 1.05;
+}
+.hero-panel p {
+  margin: 18px 0 0;
+  color: var(--muted);
+  max-width: 720px;
+  line-height: 1.8;
+}
+.cta-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.portal-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 180px;
+  padding: 28px;
+  border-radius: 26px;
+  text-decoration: none;
+  color: #111111;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #ffffff;
+  box-shadow: 0 24px 45px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.portal-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(82, 82, 91, 0.2);
+  box-shadow: 0 30px 60px rgba(15, 23, 42, 0.08);
+}
+.portal-card span {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+.portal-card small {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+}
+.portal-admin {
+  border-image: linear-gradient(135deg, #52525b, #9ca3af) 1;
+}
+.portal-user {
+  border-image: linear-gradient(135deg, #52525b, #9ca3af) 1;
+}
+.feature-panel {
+  display: grid;
+  gap: 20px;
+  margin-top: 34px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.feature-panel article {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 28px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.05);
+}
+.feature-panel h2 {
+  margin-top: 0;
+  font-size: 1.45rem;
+}
+.feature-panel p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+code {
+  color: #52525b;
+  background: rgba(148, 163, 184, 0.1);
+  padding: 3px 6px;
+  border-radius: 8px;
+}
+@media (max-width: 860px) {
+  .cta-grid,
+  .feature-panel {
+    grid-template-columns: 1fr;
+  }
+}

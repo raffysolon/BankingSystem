@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banking Admin Dashboard</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Admin Portal</p>
+        <h1>Banking Management Dashboard</h1>
+        <p class="subtitle">Create and close accounts, review balances, and keep the customer ledger running smoothly.</p>
+      </div>
+      <nav>
+        <a href="../index.html">Back to Home</a>
+      </nav>
+    </header>
+
+    <section class="dashboard-top">
+      <article class="hero-card">
+        <p class="eyebrow">Welcome, Admin</p>
+        <h2>Customer account controls</h2>
+        <p>Use this dashboard to manage accounts, create new customer profiles, and close inactive or requested accounts.</p>
+      </article>
+      <div class="stats-grid">
+        <article class="stat-card">
+          <p class="stat-label">Total accounts</p>
+          <p class="stat-value" id="accountCount">0</p>
+        </article>
+        <article class="stat-card accent">
+          <p class="stat-label">Active accounts</p>
+          <p class="stat-value" id="openCount">0</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel split-panel">
+      <div>
+        <h2>Create a New Account</h2>
+        <form id="createAccountForm">
+          <label>Customer name<br /><input type="text" id="customerName" required /></label>
+          <label>Initial balance<br /><input type="number" id="initialBalance" value="0" min="0" required /></label>
+          <label>Account type<br />
+            <select id="accountType">
+              <option value="Savings">Savings</option>
+              <option value="Checking">Checking</option>
+            </select>
+          </label>
+          <button type="submit" class="button-primary">Create Account</button>
+        </form>
+      </div>
+      <div>
+        <h2>Close an Account</h2>
+        <form id="closeAccountForm">
+          <label>Account ID<br /><input type="text" id="closeAccountId" required /></label>
+          <button type="submit" class="button-secondary">Close Account</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Customer Accounts</h2>
+        <p>Review balances and account status in the temporary dataset.</p>
+      </div>
+      <div id="accountList" class="table"></div>
+    </section>
+
+    <section class="panel alert" id="statusMessage"></section>
+  </main>
+
+  <script>
+    let accounts = [];
+
+    async function loadData() {
+      try {
+        const response = await fetch('../data.json');
+        const data = await response.json();
+        accounts = data.accounts || [];
+        renderAccounts();
+        updateSummary();
+      } catch (error) {
+        showStatus('Unable to load temporary data. Run from a server or use Live Server.', true);
+      }
+    }
+
+    function renderAccounts() {
+      const list = document.getElementById('accountList');
+      if (!accounts.length) {
+        list.innerHTML = '<p>No accounts available yet.</p>';
+        return;
+      }
+
+      list.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${accounts.map(account => `
+              <tr>
+                <td>${account.id}</td>
+                <td>${account.name}</td>
+                <td>${account.type}</td>
+                <td>$${account.balance.toFixed(2)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function updateSummary() {
+      document.getElementById('accountCount').textContent = accounts.length;
+      document.getElementById('openCount').textContent = accounts.filter(() => true).length;
+    }
+
+    function showStatus(message, isError = false) {
+      const status = document.getElementById('statusMessage');
+      status.textContent = message;
+      status.className = isError ? 'panel alert error' : 'panel alert success';
+    }
+
+    document.getElementById('createAccountForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const name = document.getElementById('customerName').value.trim();
+      const balance = Number(document.getElementById('initialBalance').value);
+      const type = document.getElementById('accountType').value;
+      if (!name) {
+        showStatus('Enter a customer name.', true);
+        return;
+      }
+      const id = `AC${Date.now()}`;
+      accounts.push({ id, name, type, balance });
+      renderAccounts();
+      updateSummary();
+      showStatus(`Account created: ${name} (${id})`);
+      event.target.reset();
+    });
+
+    document.getElementById('closeAccountForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const id = document.getElementById('closeAccountId').value.trim();
+      const index = accounts.findIndex(account => account.id === id);
+      if (index === -1) {
+        showStatus('Account ID not found.', true);
+        return;
+      }
+      const removed = accounts.splice(index, 1)[0];
+      renderAccounts();
+      updateSummary();
+      showStatus(`Closed account ${removed.id} for ${removed.name}.`);
+      event.target.reset();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>

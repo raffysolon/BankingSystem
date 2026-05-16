@@ -1,0 +1,39 @@
+{
+  "accounts": [
+    {
+      "id": "AC1001",
+      "name": "Alice Johnson",
+      "type": "Savings",
+      "balance": 8500.5
+    },
+    {
+      "id": "AC1002",
+      "name": "Brian Lee",
+      "type": "Checking",
+      "balance": 2400.0
+    },
+    {
+      "id": "AC1003",
+      "name": "Chloe Martinez",
+      "type": "Savings",
+      "balance": 12300.25
+    }
+  ],
+  "bills": [
+    {
+      "id": "B001",
+      "company": "Electric Company",
+      "amount": 95.75
+    },
+    {
+      "id": "B002",
+      "company": "Internet Provider",
+      "amount": 65.0
+    },
+    {
+      "id": "B003",
+      "company": "Phone Service",
+      "amount": 49.99
+    }
+  ]
+}

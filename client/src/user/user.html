@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banking User Dashboard</title>
+  <link rel="stylesheet" href="user.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Customer Portal</p>
+        <h1>Your banking dashboard</h1>
+        <p class="subtitle">Select an account to view balance details, transfer funds securely, and pay bills in a polished interface.</p>
+      </div>
+      <nav>
+        <a href="../index.html">Back to Home</a>
+      </nav>
+    </header>
+
+    <section class="dashboard-top">
+      <article class="hero-card">
+        <p class="eyebrow">Quick actions</p>
+        <h2>Banking tasks in one place</h2>
+        <p>Choose an account from the list, then transfer money or pay a bill using simple controls designed for customers.</p>
+      </article>
+      <article class="stat-card accent">
+        <p class="stat-label">Available accounts</p>
+        <p class="stat-value" id="accountCount">0</p>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Select Your Account</h2>
+        <p>Choose the account you want to manage.</p>
+      </div>
+      <select id="accountSelect"></select>
+      <div class="account-card" id="accountInfo"></div>
+    </section>
+
+    <section class="panel split-panel">
+      <div>
+        <h2>Transfer Money</h2>
+        <form id="transferForm">
+          <label>Recipient account ID<br /><input type="text" id="transferTo" required /></label>
+          <label>Amount<br /><input type="number" id="transferAmount" min="1" required /></label>
+          <button type="submit" class="button-primary">Send Transfer</button>
+        </form>
+      </div>
+      <div>
+        <h2>Pay a Bill</h2>
+        <form id="payBillForm">
+          <label>Select bill<br />
+            <select id="billSelect"></select>
+          </label>
+          <button type="submit" class="button-secondary">Pay Bill</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel alert" id="statusMessage"></section>
+  </main>
+
+  <script>
+    let accounts = [];
+    let bills = [];
+    let selectedAccount = null;
+
+    async function loadData() {
+      try {
+        const response = await fetch('../data.json');
+        const data = await response.json();
+        accounts = data.accounts || [];
+        bills = data.bills || [];
+        populateAccounts();
+        populateBills();
+        updateAccountDisplay();
+        updateSummary();
+      } catch (error) {
+        showStatus('Unable to load temporary data. Run from a server or use Live Server.', true);
+      }
+    }
+
+    function populateAccounts() {
+      const select = document.getElementById('accountSelect');
+      select.innerHTML = accounts.map(account => `
+        <option value="${account.id}">${account.name} - ${account.id}</option>
+      `).join('');
+      selectedAccount = accounts[0] || null;
+    }
+
+    function populateBills() {
+      const select = document.getElementById('billSelect');
+      select.innerHTML = bills.map(bill => `
+        <option value="${bill.id}">${bill.company} - $${bill.amount.toFixed(2)}</option>
+      `).join('');
+    }
+
+    function updateSummary() {
+      document.getElementById('accountCount').textContent = accounts.length;
+    }
+
+    function updateAccountDisplay() {
+      selectedAccount = accounts.find(account => account.id === document.getElementById('accountSelect').value) || selectedAccount;
+      const info = document.getElementById('accountInfo');
+      if (!selectedAccount) {
+        info.innerHTML = '<p>No account selected.</p>';
+        return;
+      }
+      info.innerHTML = `
+        <div class="account-details-grid">
+          <div>
+            <p class="account-label">Name</p>
+            <p>${selectedAccount.name}</p>
+          </div>
+          <div>
+            <p class="account-label">Account ID</p>
+            <p>${selectedAccount.id}</p>
+          </div>
+          <div>
+            <p class="account-label">Type</p>
+            <p>${selectedAccount.type}</p>
+          </div>
+          <div>
+            <p class="account-label">Balance</p>
+            <p>$${selectedAccount.balance.toFixed(2)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function showStatus(message, isError = false) {
+      const status = document.getElementById('statusMessage');
+      status.textContent = message;
+      status.className = isError ? 'panel alert error' : 'panel alert success';
+    }
+
+    document.getElementById('accountSelect').addEventListener('change', updateAccountDisplay);
+
+    document.getElementById('transferForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const targetId = document.getElementById('transferTo').value.trim();
+      const amount = Number(document.getElementById('transferAmount').value);
+      if (!selectedAccount) {
+        showStatus('Select an account first.', true);
+        return;
+      }
+      const target = accounts.find(account => account.id === targetId);
+      if (!target) {
+        showStatus('Recipient account not found.', true);
+        return;
+      }
+      if (target.id === selectedAccount.id) {
+        showStatus('Cannot transfer to the same account.', true);
+        return;
+      }
+      if (amount <= 0 || amount > selectedAccount.balance) {
+        showStatus('Enter a valid transfer amount.', true);
+        return;
+      }
+      selectedAccount.balance -= amount;
+      target.balance += amount;
+      updateAccountDisplay();
+      showStatus(`Transferred $${amount.toFixed(2)} to ${target.id}.`);
+      event.target.reset();
+    });
+
+    document.getElementById('payBillForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const billId = document.getElementById('billSelect').value;
+      const bill = bills.find(item => item.id === billId);
+      if (!selectedAccount || !bill) {
+        showStatus('Select an account and a bill.', true);
+        return;
+      }
+      if (bill.amount > selectedAccount.balance) {
+        showStatus('Not enough balance to pay this bill.', true);
+        return;
+      }
+      selectedAccount.balance -= bill.amount;
+      updateAccountDisplay();
+      showStatus(`Bill paid: ${bill.company} - $${bill.amount.toFixed(2)}`);
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
